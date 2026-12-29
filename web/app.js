@@ -228,18 +228,29 @@ async function loadBenchmarks() {
     const res = await fetch("/api/metrics");
     const data = await res.json();
     const items = [];
-    if (data.evaluation) {
+    if (data.evaluation?.classification) {
+      const c = data.evaluation.classification;
       items.push([
         "Gesture Acc / F1",
-        `${(data.evaluation.overall_accuracy * 100).toFixed(2)}% / ${data.evaluation.macro_f1.toFixed(3)}`,
+        `${(c.accuracy * 100).toFixed(2)}% / ${c.macro_f1.toFixed(3)}`,
       ]);
     }
-    if (data.autopilot && data.autopilot.summary?.safe_astar) {
-      const s = data.autopilot.summary.safe_astar;
-      items.push(["Safe A* Avg Score", `${s.avg_score.toFixed(1)}`]);
+    if (Array.isArray(data.evaluation?.filter_ablation)) {
+      const raw = data.evaluation.filter_ablation.find((r) => r.filter === "Raw");
+      const oe = data.evaluation.filter_ablation.find((r) => String(r.filter).startsWith("One-Euro"));
+      if (raw?.jitter_mae && oe?.jitter_mae) {
+        const pct = ((1 - oe.jitter_mae / raw.jitter_mae) * 100).toFixed(1);
+        items.push(["One-Euro Jitter Cut", `−${pct}% MAE`]);
+      }
     }
-    if (data.benchmark?.classifier_us?.p50_us) {
-      items.push(["Classifier p50", `${data.benchmark.classifier_us.p50_us.toFixed(1)} µs`]);
+    if (data.autopilot?.agents?.["Safe A*"]) {
+      const safe = data.autopilot.agents["Safe A*"];
+      const greedy = data.autopilot.agents["Greedy A*"];
+      const label = greedy ? `${safe.avg_score.toFixed(1)} (vs ${greedy.avg_score.toFixed(1)})` : `${safe.avg_score.toFixed(1)}`;
+      items.push(["Safe A* Avg Score", label]);
+    }
+    if (data.benchmark?.gesture_classifier?.classifier_p50_us) {
+      items.push(["Classifier p50", `${data.benchmark.gesture_classifier.classifier_p50_us.toFixed(1)} µs`]);
     }
     if (items.length) {
       benchList.innerHTML = items.map(([k, v]) => `<li><span>${k}</span><strong>${v}</strong></li>`).join("");

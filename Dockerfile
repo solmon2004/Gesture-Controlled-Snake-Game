@@ -21,7 +21,6 @@ COPY src/gesture_snake/__init__.py \
      ./src/gesture_snake/
 COPY web ./web
 COPY docs ./docs
-COPY data/benchmark_latest.json ./data/benchmark_latest.json
 
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn gesture_snake.web_server:app --host 0.0.0.0 --port ${PORT:-8000}"]
