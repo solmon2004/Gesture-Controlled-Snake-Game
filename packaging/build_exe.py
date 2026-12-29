@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
-    entry = ROOT / "src" / "gesture_snake" / "main.py"
+    entry = ROOT / "packaging" / "entry.py"
     cmd = [
         sys.executable,
         "-m",

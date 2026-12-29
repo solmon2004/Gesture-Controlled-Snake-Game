@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -158,6 +159,11 @@ class AppPaths:
 
     @property
     def model_path(self) -> Path:
+        bundled = getattr(sys, "_MEIPASS", None)
+        if bundled is not None:
+            candidate = Path(bundled) / "models" / "hand_landmarker.task"
+            if candidate.exists():
+                return candidate
         return self.root / "models" / "hand_landmarker.task"
 
     @property
