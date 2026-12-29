@@ -3,7 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gesture-Controlled Snake v2.0 — Live Web Demo</title>
+    <title>Gesture-Controlled Snake Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
@@ -12,8 +18,8 @@
         <div class="brand">
           <div class="logo">GS</div>
           <div>
-            <h1>Gesture-Controlled Snake <span>v2.0</span></h1>
-            <p class="subtitle">One-Euro Smoothing · Browser Webcam Hand Tracking · Safe A* Autopilot</p>
+            <h1>Gesture-Controlled Snake Game</h1>
+            <p class="subtitle">Real-time hand tracking, One-Euro smoothing, and Safe A* autopilot</p>
           </div>
         </div>
         <div class="header-links">
@@ -68,7 +74,7 @@
           <section class="panel webcam-panel">
             <div class="panel-head">
               <h3>Browser Hand Tracking</h3>
-              <div style="display:flex;gap:6px;">
+              <div class="head-actions">
                 <button id="btnCalibrate" class="btn btn-sm">Calibrate (K)</button>
                 <button id="btnWebcam" class="btn btn-sm">Enable Webcam</button>
               </div>

@@ -120,7 +120,7 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 function renderGame() {
   const w = gameCanvas.width;
   const h = gameCanvas.height;
-  gctx.fillStyle = "#030712";
+  gctx.fillStyle = "#05110d";
   gctx.fillRect(0, 0, w, h);
 
   if (state) {
@@ -129,8 +129,8 @@ function renderGame() {
     const cw = w / gw;
     const ch = h / gh;
 
-    // Subtle grid lines
-    gctx.strokeStyle = state.wrap_walls ? "rgba(34, 211, 238, 0.14)" : "rgba(30, 41, 59, 0.55)";
+    // Fine baize grid lines
+    gctx.strokeStyle = state.wrap_walls ? "rgba(212, 180, 117, 0.16)" : "rgba(44, 72, 61, 0.42)";
     gctx.lineWidth = 1;
     for (let x = 0; x <= gw; x++) {
       gctx.beginPath();
@@ -145,17 +145,20 @@ function renderGame() {
       gctx.stroke();
     }
 
-    // Obstacles
-    gctx.fillStyle = "#334155";
+    // Carved slate-emerald obstacles
+    gctx.fillStyle = "#1c332b";
+    gctx.strokeStyle = "rgba(212, 180, 117, 0.24)";
+    gctx.lineWidth = 1;
     for (const [ox, oy] of state.obstacles) {
-      drawRoundedRect(gctx, ox * cw + 3, oy * ch + 3, cw - 6, ch - 6, 7);
+      drawRoundedRect(gctx, ox * cw + 3, oy * ch + 3, cw - 6, ch - 6, 5);
+      gctx.strokeRect(ox * cw + 3.5, oy * ch + 3.5, cw - 7, ch - 7);
     }
 
     // Safe A* planned path overlay
     if (state.show_path && Array.isArray(state.planned_path) && state.planned_path.length > 0 && state.snake.length > 0) {
       gctx.save();
-      gctx.strokeStyle = "rgba(34, 211, 238, 0.55)";
-      gctx.lineWidth = 2.5;
+      gctx.strokeStyle = "rgba(212, 180, 117, 0.45)";
+      gctx.lineWidth = 2;
       gctx.setLineDash([5, 5]);
       gctx.beginPath();
       gctx.moveTo(state.snake[0][0] * cw + cw / 2, state.snake[0][1] * ch + ch / 2);
@@ -166,57 +169,62 @@ function renderGame() {
       gctx.restore();
     }
 
-    // Normal food
+    // Ruby food jewel
     if (state.food) {
       const [fx, fy] = state.food;
       gctx.save();
-      gctx.shadowColor = "#f43f5e";
-      gctx.shadowBlur = 16;
-      gctx.fillStyle = "#fb7185";
+      gctx.shadowColor = "rgba(200, 75, 91, 0.55)";
+      gctx.shadowBlur = 12;
+      gctx.fillStyle = "#c84b5b";
       gctx.beginPath();
       gctx.arc(fx * cw + cw / 2, fy * ch + ch / 2, Math.min(cw, ch) * 0.34, 0, Math.PI * 2);
       gctx.fill();
-      gctx.restore();
-    }
-
-    // Golden bonus food
-    if (state.bonus_food) {
-      const [bx, by] = state.bonus_food;
-      gctx.save();
-      gctx.shadowColor = "#f59e0b";
-      gctx.shadowBlur = 20;
-      gctx.fillStyle = "#fbbf24";
+      gctx.fillStyle = "#f2b8c0";
       gctx.beginPath();
-      gctx.arc(bx * cw + cw / 2, by * ch + ch / 2, Math.min(cw, ch) * 0.38, 0, Math.PI * 2);
+      gctx.arc(fx * cw + cw * 0.42, fy * ch + ch * 0.4, Math.min(cw, ch) * 0.1, 0, Math.PI * 2);
       gctx.fill();
       gctx.restore();
     }
 
-    // Snake body
+    // Sovereign gold bonus jewel
+    if (state.bonus_food) {
+      const [bx, by] = state.bonus_food;
+      gctx.save();
+      gctx.shadowColor = "rgba(232, 197, 108, 0.65)";
+      gctx.shadowBlur = 16;
+      gctx.fillStyle = "#e8c56c";
+      gctx.beginPath();
+      gctx.arc(bx * cw + cw / 2, by * ch + ch / 2, Math.min(cw, ch) * 0.37, 0, Math.PI * 2);
+      gctx.fill();
+      gctx.restore();
+    }
+
+    // Imperial jade serpent with champagne head
     const len = state.snake.length;
     for (let i = len - 1; i >= 0; i--) {
       const [sx, sy] = state.snake[i];
       const t = len > 1 ? 1 - i / (len - 1) : 1;
       if (i === 0) {
         gctx.save();
-        gctx.shadowColor = "#22d3ee";
-        gctx.shadowBlur = 14;
-        gctx.fillStyle = "#22d3ee";
-        drawRoundedRect(gctx, sx * cw + 2, sy * ch + 2, cw - 4, ch - 4, 8);
+        gctx.shadowColor = "rgba(212, 180, 117, 0.45)";
+        gctx.shadowBlur = 12;
+        gctx.fillStyle = "#d4b475";
+        drawRoundedRect(gctx, sx * cw + 2, sy * ch + 2, cw - 4, ch - 4, 6);
         gctx.restore();
       } else {
-        const g = Math.round(145 + t * 70);
-        const b = Math.round(115 + t * 70);
-        gctx.fillStyle = `rgb(16, ${g}, ${b})`;
-        drawRoundedRect(gctx, sx * cw + 3, sy * ch + 3, cw - 6, ch - 6, 7);
+        const r = Math.round(28 + t * 44);
+        const g = Math.round(92 + t * 76);
+        const b = Math.round(69 + t * 56);
+        gctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        drawRoundedRect(gctx, sx * cw + 3, sy * ch + 3, cw - 6, ch - 6, 5);
       }
     }
 
-    // Wrap border glow in Endless mode
+    // Wrap border hairline in Endless mode
     if (state.wrap_walls) {
-      gctx.strokeStyle = "rgba(34, 211, 238, 0.6)";
-      gctx.lineWidth = 4;
-      gctx.strokeRect(2, 2, w - 4, h - 4);
+      gctx.strokeStyle = "rgba(212, 180, 117, 0.58)";
+      gctx.lineWidth = 3;
+      gctx.strokeRect(1.5, 1.5, w - 3, h - 3);
     }
   }
 
@@ -320,7 +328,7 @@ function processCamFrame() {
       const mirrored = res.landmarks[0].map((lm) => [1 - lm.x, lm.y, lm.z]);
       sendMsg({ type: "landmarks", points: mirrored, ts: nowMs / 1000 });
 
-      cctx.strokeStyle = "#22d3ee";
+      cctx.strokeStyle = "#d4b475";
       cctx.lineWidth = 2;
       for (const [a, b] of HAND_CONNECTIONS) {
         cctx.beginPath();
@@ -328,7 +336,7 @@ function processCamFrame() {
         cctx.lineTo(mirrored[b][0] * camOverlay.width, mirrored[b][1] * camOverlay.height);
         cctx.stroke();
       }
-      cctx.fillStyle = "#10b981";
+      cctx.fillStyle = "#5ec299";
       for (const lm of mirrored) {
         cctx.beginPath();
         cctx.arc(lm[0] * camOverlay.width, lm[1] * camOverlay.height, 2.5, 0, Math.PI * 2);
