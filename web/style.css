@@ -1,17 +1,19 @@
 :root {
-  --bg-velvet: #07130f;
-  --bg-deep: #040b09;
-  --surface: #0c1c17;
-  --surface-elevated: #10251e;
-  --border: #22382f;
-  --border-gold: rgba(212, 180, 117, 0.34);
-  --parchment: #f2ece0;
-  --muted: #9eb0a8;
-  --champagne: #d4b475;
-  --champagne-soft: #e6cfa0;
-  --jade: #47a882;
-  --ruby: #c84b5b;
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #f1f4f8;
+  --border: #e2e7ee;
+  --border-strong: #cbd5e1;
+  --ink: #0f172a;
+  --text: #334155;
+  --muted: #64748b;
+  --cobalt: #1d4ed8;
+  --cobalt-hover: #1e40af;
+  --cobalt-soft: #eff6ff;
+  --cobalt-border: #bfdbfe;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --teal-border: #99f6e4;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -22,19 +24,19 @@
 body {
   margin: 0;
   font-family: var(--font-sans);
-  color: var(--parchment);
-  background: linear-gradient(180deg, #06100d 0%, var(--bg-velvet) 48%, var(--bg-deep) 100%);
+  color: var(--ink);
+  background: var(--bg);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(212, 180, 117, 0.28);
-  color: var(--parchment);
+  background: #dbeafe;
+  color: #1e3a8a;
 }
 
 :focus-visible {
-  outline: 2px solid var(--champagne);
+  outline: 2px solid var(--cobalt);
   outline-offset: 2px;
 }
 
@@ -58,37 +60,34 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--champagne);
-  background: var(--surface);
-  border: 1px solid var(--border-gold);
-  box-shadow: inset 0 0 0 3px var(--bg-velvet);
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  background: var(--cobalt);
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25);
 }
 
 .topbar h1 {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.3rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.1;
-  color: var(--parchment);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink);
 }
 
 .subtitle {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   font-size: 0.82rem;
   color: var(--muted);
 }
@@ -115,8 +114,9 @@ body {
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 20px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .controls-row {
@@ -129,22 +129,22 @@ body {
 .btn,
 select {
   font-family: var(--font-sans);
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface-elevated);
-  color: var(--parchment);
-  padding: 8px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 7px 12px;
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
-  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .btn:hover,
 select:hover {
-  border-color: var(--champagne);
-  color: var(--champagne-soft);
+  border-color: var(--cobalt);
+  background: var(--surface-muted);
 }
 
 .btn:disabled {
@@ -153,33 +153,35 @@ select:hover {
 }
 
 .btn-primary {
-  background: var(--champagne);
-  border-color: var(--champagne);
-  color: #101613;
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #ffffff;
   font-weight: 600;
 }
 
 .btn-primary:hover {
-  background: var(--champagne-soft);
-  border-color: var(--champagne-soft);
-  color: #101613;
+  background: var(--cobalt-hover);
+  border-color: var(--cobalt-hover);
+  color: #ffffff;
 }
 
 .btn-active {
-  background: rgba(212, 180, 117, 0.14);
-  border-color: var(--border-gold);
-  color: var(--champagne-soft);
+  background: var(--cobalt-soft);
+  border-color: var(--cobalt-border);
+  color: var(--cobalt);
+  font-weight: 600;
 }
 
 .btn-ghost {
   background: transparent;
-  border-color: var(--border);
-  color: var(--muted);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 .btn-ghost:hover {
-  color: var(--parchment);
-  border-color: var(--border-gold);
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+  color: var(--ink);
 }
 
 .btn-sm {
@@ -189,16 +191,17 @@ select:hover {
 
 .pill {
   border-radius: 999px;
-  padding: 4px 11px;
+  padding: 4px 10px;
   font-size: 0.74rem;
   font-weight: 500;
   border: 1px solid var(--border);
+  background: var(--surface-muted);
 }
 
 .pill-live {
-  border-color: rgba(71, 168, 130, 0.45);
-  background: rgba(71, 168, 130, 0.1);
-  color: #8fd4b7;
+  border-color: var(--teal-border);
+  background: var(--teal-soft);
+  color: var(--teal);
 }
 
 .pill-muted {
@@ -207,11 +210,10 @@ select:hover {
 
 .canvas-wrap {
   position: relative;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 1px solid var(--border-gold);
-  background: #040d0a;
-  box-shadow: inset 0 0 0 1px rgba(212, 180, 117, 0.08);
+  border: 1px solid #cbd5e1;
+  background: #0f172a;
 }
 
 #gameCanvas {
@@ -224,7 +226,7 @@ select:hover {
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(4, 12, 9, 0.84);
+  background: rgba(15, 23, 42, 0.8);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -240,19 +242,18 @@ select:hover {
 
 .overlay h2 {
   margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-size: 2.15rem;
+  font-size: 1.55rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--parchment);
+  letter-spacing: -0.02em;
+  color: #ffffff;
 }
 
 .overlay p {
   margin: 0 0 20px;
   max-width: 400px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   line-height: 1.5;
-  color: var(--muted);
+  color: #cbd5e1;
 }
 
 .overlay-actions {
@@ -268,9 +269,9 @@ select:hover {
 }
 
 code {
-  background: var(--surface-elevated);
+  background: var(--surface-muted);
   border: 1px solid var(--border);
-  color: var(--champagne-soft);
+  color: #1e3a8a;
   padding: 1px 5px;
   border-radius: 4px;
   font-size: 0.73rem;
@@ -297,11 +298,10 @@ code {
 
 .sidebar h3 {
   margin: 0 0 12px;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--parchment);
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
 .panel-head h3 {
@@ -312,7 +312,7 @@ code {
   position: relative;
   border-radius: 8px;
   overflow: hidden;
-  background: var(--bg-deep);
+  background: #0f172a;
   border: 1px solid var(--border);
   aspect-ratio: 4 / 3;
 }
@@ -332,12 +332,11 @@ code {
   position: absolute;
   left: 8px;
   bottom: 8px;
-  background: rgba(4, 11, 9, 0.82);
-  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.8);
   padding: 3px 9px;
   border-radius: 999px;
   font-size: 0.69rem;
-  color: var(--parchment);
+  color: #f8fafc;
 }
 
 .privacy-note {
@@ -354,9 +353,9 @@ code {
 }
 
 .stat {
-  background: var(--bg-deep);
+  background: var(--surface-muted);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 10px 8px;
   text-align: center;
 }
@@ -369,11 +368,11 @@ code {
 
 .stat strong {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
   font-size: 0.94rem;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--parchment);
+  color: var(--ink);
 }
 
 .bar-group {
@@ -390,8 +389,8 @@ code {
 }
 
 .bar-track {
-  height: 5px;
-  background: var(--bg-deep);
+  height: 6px;
+  background: var(--surface-muted);
   border-radius: 999px;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -400,7 +399,7 @@ code {
 .bar-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--jade), var(--champagne));
+  background: var(--cobalt);
   transition: width 0.08s linear;
 }
 
@@ -418,8 +417,8 @@ code {
   justify-content: space-between;
   gap: 8px;
   font-size: 0.8rem;
-  color: var(--muted);
-  border-bottom: 1px solid rgba(34, 56, 47, 0.7);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 7px;
 }
 
@@ -431,7 +430,7 @@ code {
 .bench-list strong {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--champagne-soft);
+  color: var(--cobalt);
 }
 
 @media (prefers-reduced-motion: reduce) {
