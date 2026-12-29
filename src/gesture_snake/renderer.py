@@ -79,6 +79,29 @@ class GameRenderer:
         self._pulse_time: float = 0.0
         self._banner_text: str = ""
         self._banner_until: float = 0.0
+        self.difficulty_rects: dict[Difficulty, pygame.Rect] = self._build_difficulty_rects()
+        self.start_rect: pygame.Rect | None = None
+
+    def _build_difficulty_rects(self) -> dict[Difficulty, pygame.Rect]:
+        cx = self.board_x + self.board_w // 2
+        y = self.board_y + 72 + 46 + 48
+        btn_w = 132
+        gap = 14
+        total_w = btn_w * 4 + gap * 3
+        bx = cx - total_w // 2
+        return {
+            diff: pygame.Rect(bx + idx * (btn_w + gap), y, btn_w, 42)
+            for idx, diff in enumerate(Difficulty)
+        }
+
+    def hit_test_difficulty(self, pos: tuple[int, int]) -> Difficulty | None:
+        for diff, rect in self.difficulty_rects.items():
+            if rect.collidepoint(pos):
+                return diff
+        return None
+
+    def hit_test_start(self, pos: tuple[int, int]) -> bool:
+        return self.start_rect is not None and self.start_rect.collidepoint(pos)
 
     def show_banner(self, text: str, duration_sec: float = 2.4) -> None:
         self._banner_text = text
@@ -526,33 +549,49 @@ class GameRenderer:
         self.screen.blit(sub, (cx - sub.get_width() // 2, y))
         y += 48
 
-        # Difficulty buttons row
-        btn_w = 132
-        gap = 14
-        total_w = btn_w * 4 + gap * 3
-        bx = cx - total_w // 2
+        # Difficulty buttons row (clickable + keyboard 1-4 / Left-Right arrows)
+        self.difficulty_rects = self._build_difficulty_rects()
+        mouse_pos = pygame.mouse.get_pos()
         for idx, diff in enumerate(Difficulty):
             spec = DIFFICULTY_SPECS[diff]
             active = diff == difficulty
-            rect = pygame.Rect(bx + idx * (btn_w + gap), y, btn_w, 42)
+            rect = self.difficulty_rects[diff]
+            hovered = rect.collidepoint(mouse_pos)
             pygame.draw.rect(
                 self.screen,
-                ACCENT_GREEN if active else BG_PANEL,
+                ACCENT_GREEN if active else ((28, 38, 56) if hovered else BG_PANEL),
                 rect,
                 border_radius=6,
             )
-            pygame.draw.rect(self.screen, BORDER_COLOR, rect, width=1, border_radius=6)
+            pygame.draw.rect(
+                self.screen,
+                ACCENT_CYAN if (hovered and not active) else BORDER_COLOR,
+                rect,
+                width=2 if hovered else 1,
+                border_radius=6,
+            )
             lbl = self.font_body.render(
                 f"{idx + 1}. {spec.label}", True, BG_APP if active else TEXT_PRIMARY
             )
             self.screen.blit(lbl, (rect.centerx - lbl.get_width() // 2, rect.centery - 8))
-        y += 66
+        y = next(iter(self.difficulty_rects.values())).bottom + 12
+
+        hint = self.font_small.render(
+            "Click a mode, press 1–4, or use ← / → arrows", True, TEXT_MUTED
+        )
+        self.screen.blit(hint, (cx - hint.get_width() // 2, y))
+        y += 26
 
         start_msg = self.font_h2.render(
-            "Press ENTER or show OPEN PALM to start", True, TEXT_PRIMARY
+            "Press ENTER, click here, or show OPEN PALM to start", True, TEXT_PRIMARY
         )
-        self.screen.blit(start_msg, (cx - start_msg.get_width() // 2, y))
-        y += 30
+        self.start_rect = start_msg.get_rect(center=(cx, y + start_msg.get_height() // 2))
+        if self.start_rect.collidepoint(mouse_pos):
+            start_msg = self.font_h2.render(
+                "Press ENTER, click here, or show OPEN PALM to start", True, ACCENT_GREEN
+            )
+        self.screen.blit(start_msg, self.start_rect.topleft)
+        y += 32
 
         cam_msg = (
             "Webcam ready • Point index finger to steer, FIST pauses"

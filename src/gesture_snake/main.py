@@ -115,11 +115,21 @@ def _difficulty_from_key(key: int) -> Difficulty | None:
 
     mapping = {
         pygame.K_1: Difficulty.EASY,
+        pygame.K_KP1: Difficulty.EASY,
         pygame.K_2: Difficulty.NORMAL,
+        pygame.K_KP2: Difficulty.NORMAL,
         pygame.K_3: Difficulty.HARD,
+        pygame.K_KP3: Difficulty.HARD,
         pygame.K_4: Difficulty.ENDLESS,
+        pygame.K_KP4: Difficulty.ENDLESS,
     }
     return mapping.get(key)
+
+
+def _cycle_difficulty(current: Difficulty, step: int) -> Difficulty:
+    levels = list(Difficulty)
+    idx = (levels.index(current) + step) % len(levels)
+    return levels[idx]
 
 
 def _direction_from_key(key: int) -> Direction | None:
@@ -308,6 +318,19 @@ def run_app(
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
+                elif (
+                    event.type == pygame.MOUSEBUTTONDOWN
+                    and event.button == 1
+                    and phase == GamePhase.TITLE
+                ):
+                    clicked_diff = renderer.hit_test_difficulty(event.pos)
+                    if clicked_diff is not None:
+                        difficulty = clicked_diff
+                        engine.reset(difficulty=difficulty)
+                        sound.play("turn")
+                        renderer.show_banner(f"Difficulty: {difficulty.value}")
+                    elif renderer.hit_test_start(event.pos):
+                        start_run()
                 elif event.type == pygame.KEYDOWN:
                     key = event.key
                     if key == pygame.K_q:
@@ -357,6 +380,16 @@ def run_app(
                         if picked_diff is not None and phase in (GamePhase.TITLE, GamePhase.GAME_OVER):
                             difficulty = picked_diff
                             engine.reset(difficulty=difficulty)
+                            sound.play("turn")
+                            renderer.show_banner(f"Difficulty: {difficulty.value}")
+                        elif key in (pygame.K_LEFT, pygame.K_RIGHT) and phase in (
+                            GamePhase.TITLE,
+                            GamePhase.GAME_OVER,
+                        ):
+                            step = -1 if key == pygame.K_LEFT else 1
+                            difficulty = _cycle_difficulty(difficulty, step)
+                            engine.reset(difficulty=difficulty)
+                            sound.play("turn")
                             renderer.show_banner(f"Difficulty: {difficulty.value}")
                         elif phase == GamePhase.PLAYING:
                             direction = _direction_from_key(key)
@@ -468,6 +501,7 @@ def run_app(
 
     return {
         "phase": phase.value,
+        "difficulty": engine.difficulty.value,
         "score": engine.score,
         "ticks": engine.ticks,
         "frames_rendered": frames_rendered,

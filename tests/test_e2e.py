@@ -117,3 +117,53 @@ def test_full_headless_app_lifecycle(tmp_path: Path, monkeypatch: Any) -> None:
     assert result["frames_rendered"] == 35
     assert (tmp_path / "data" / "logs" / "gesture_snake.log").exists()
     assert (tmp_path / "data" / "calibration.json").exists()
+
+
+def test_difficulty_selection_via_mouse_click_and_keys(tmp_path: Path, monkeypatch: Any) -> None:
+    import pygame
+
+    from gesture_snake.config import GameConfig
+    from gesture_snake.models import Difficulty
+    from gesture_snake.renderer import GameRenderer
+
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
+
+    pygame.init()
+    probe = GameRenderer(GameConfig())
+    hard_center = probe.difficulty_rects[Difficulty.HARD].center
+    pygame.quit()
+
+    orig_get = pygame.event.get
+    frame_idx = {"n": 0}
+
+    def scripted_events() -> list[Any]:
+        frame_idx["n"] += 1
+        events = list(orig_get())
+        if frame_idx["n"] == 2:
+            events.append(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=hard_center))
+        elif frame_idx["n"] == 4:
+            events.append(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_KP4))
+        elif frame_idx["n"] == 6:
+            events.append(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN))
+        return events
+
+    monkeypatch.setattr(pygame.event, "get", scripted_events)
+    args = parse_args(["--no-camera", "--mute"])
+    result = run_app(args, root=tmp_path, max_frames=12)
+    assert result["phase"] == "PLAYING"
+    assert result["difficulty"] == "ENDLESS"
+
+    # Also confirm mouse click alone selects HARD before entering play.
+    frame_idx["n"] = 0
+
+    def click_only_events() -> list[Any]:
+        frame_idx["n"] += 1
+        events = list(orig_get())
+        if frame_idx["n"] == 2:
+            events.append(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=hard_center))
+        return events
+
+    monkeypatch.setattr(pygame.event, "get", click_only_events)
+    click_result = run_app(args, root=tmp_path, max_frames=6)
+    assert click_result["difficulty"] == "HARD"
