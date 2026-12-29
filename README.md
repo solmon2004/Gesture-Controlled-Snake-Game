@@ -1,6 +1,6 @@
 # Gesture-Controlled Snake Game v2.0
 
-**Windows Release:** [v2.0.0 Standalone .exe + Model](https://github.com/solmon2004/Gesture-Controlled-Snake-Game/releases/tag/v2.0.0) · **Browser Demo:** Run locally with `uvicorn gesture_snake.web_server:app` or deploy via [render.yaml](render.yaml) (webcam stays 100% in-browser; only 21 landmarks stream to Python).
+**Live Demo:** [gesture-controlled-snake-game-65fe.onrender.com](https://gesture-controlled-snake-game-65fe.onrender.com) · **Windows Release:** [v2.0.0 Standalone .exe + Model](https://github.com/solmon2004/Gesture-Controlled-Snake-Game/releases/tag/v2.0.0) · **Evaluation Report:** [Online Dashboard](https://gesture-controlled-snake-game-65fe.onrender.com/report) · **Deploy:** [render.yaml](render.yaml) (webcam stays 100% in-browser; only 21 landmarks stream to Python).
 
 A production-structured, real-time **computer-vision Snake game** built with **Python**, **MediaPipe Tasks (`HandLandmarker`)**, **OpenCV**, and **Pygame CE**—featuring **One-Euro adaptive smoothing**, **dual scale-invariant gesture modes**, **per-user calibration**, **watchdog resilience & adaptive latency SLO control**, **safe A\* autopilot**, **empirical evaluation & filter ablation**, and **automated CI quality gates**.
 
