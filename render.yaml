@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: gesture-controlled-snake
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health

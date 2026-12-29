@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gesture-Controlled Snake v2.0 — Live Web Demo</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo">GS</div>
+          <div>
+            <h1>Gesture-Controlled Snake <span>v2.0</span></h1>
+            <p class="subtitle">One-Euro Smoothing · Browser Webcam Hand Tracking · Safe A* Autopilot</p>
+          </div>
+        </div>
+        <div class="header-links">
+          <span id="connBadge" class="pill pill-muted">Connecting...</span>
+          <a class="btn btn-ghost" href="/report" target="_blank" rel="noreferrer">Evaluation Report</a>
+          <a
+            class="btn btn-ghost"
+            href="https://github.com/solmon2004/gesture-controlled-snake/releases/tag/v2.0.0"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Download Windows .exe
+          </a>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel board-panel">
+          <div class="controls-row">
+            <button id="btnStart" class="btn btn-primary">Start / Restart</button>
+            <button id="btnPause" class="btn">Pause</button>
+            <button id="btnAutopilot" class="btn">Safe A* Autopilot (P)</button>
+            <button id="btnPath" class="btn btn-active">Path Overlay</button>
+            <button id="btnMode" class="btn">Mode: POINT (G)</button>
+            <select id="selDiff" aria-label="Difficulty">
+              <option value="EASY">Easy</option>
+              <option value="NORMAL" selected>Normal</option>
+              <option value="HARD">Hard</option>
+              <option value="ENDLESS">Endless (Wrap)</option>
+            </select>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="gameCanvas" width="640" height="480"></canvas>
+            <div id="overlay" class="overlay">
+              <h2 id="overlayTitle">Ready to Play</h2>
+              <p id="overlayText">Enable Webcam for hand steering, press Arrow/WASD keys, or watch Safe A* Autopilot.</p>
+              <div class="overlay-actions">
+                <button id="btnOverlayStart" class="btn btn-primary">Play Now</button>
+                <button id="btnOverlayAI" class="btn">Watch Safe A* AI</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="hint-line">
+            <strong>Controls:</strong> WASD / Arrows · <code>P</code> Safe A* · <code>G</code> Point/Swipe ·
+            <code>Space</code> Pause · <code>Enter</code> Start · Hand: <strong>Open Palm</strong> Start, <strong>Fist</strong> Pause.
+          </p>
+        </section>
+
+        <aside class="sidebar">
+          <section class="panel webcam-panel">
+            <div class="panel-head">
+              <h3>Browser Hand Tracking</h3>
+              <div style="display:flex;gap:6px;">
+                <button id="btnCalibrate" class="btn btn-sm">Calibrate (K)</button>
+                <button id="btnWebcam" class="btn btn-sm">Enable Webcam</button>
+              </div>
+            </div>
+            <div class="cam-box">
+              <video id="camVideo" playsinline muted></video>
+              <canvas id="camOverlay" width="320" height="240"></canvas>
+              <span id="camStatus" class="cam-status">Camera off · 100% local in browser</span>
+            </div>
+            <p class="privacy-note">
+              Video never leaves your browser. Only 21 normalized (x, y, z) landmarks are sent to the Python
+              <code>OneEuroFilter2D</code> &amp; <code>GestureClassifier</code>.
+            </p>
+          </section>
+
+          <section class="panel stats-panel">
+            <h3>Live Telemetry</h3>
+            <div class="stat-grid">
+              <div class="stat"><label>Score</label><strong id="stScore">0</strong></div>
+              <div class="stat"><label>Combo</label><strong id="stCombo">0x</strong></div>
+              <div class="stat"><label>Tick Rate</label><strong id="stTps">0.0 TPS</strong></div>
+              <div class="stat"><label>Pose</label><strong id="stPose">NONE</strong></div>
+              <div class="stat"><label>Accepted</label><strong id="stAcc">0</strong></div>
+              <div class="stat"><label>Rejected</label><strong id="stRej">0</strong></div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label"><span>Bonus Timer</span><span id="stVec">vec (0.00, 0.00)</span></div>
+              <div class="bar-track"><div id="bonusBar" class="bar-fill"></div></div>
+            </div>
+          </section>
+
+          <section class="panel bench-panel">
+            <h3>Verified Benchmarks</h3>
+            <ul id="benchList" class="bench-list">
+              <li><span>Gesture Acc / F1</span><strong>95.66% / 0.973</strong></li>
+              <li><span>One-Euro Jitter Cut</span><strong>−68.3% MAE</strong></li>
+              <li><span>Safe A* Avg Score</span><strong>970.6 (vs 900.7)</strong></li>
+            </ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
