@@ -1,0 +1,131 @@
+{
+  "source": "Deterministic noisy synthetic landmark stress test (`\u03c3=0.010`, \u00b118\u00b0 tilt, scale 0.12\u20130.22)",
+  "classification": {
+    "total_frames": 1152,
+    "accuracy": 0.9566,
+    "macro_f1": 0.973,
+    "avg_activation_lag_ms": 22.22,
+    "accidental_reversals": 0,
+    "reversal_rate": 0.0,
+    "per_class": {
+      "UP": {
+        "precision": 1.0,
+        "recall": 0.9583,
+        "f1": 0.9787,
+        "support": 192
+      },
+      "DOWN": {
+        "precision": 1.0,
+        "recall": 0.9115,
+        "f1": 0.9537,
+        "support": 192
+      },
+      "LEFT": {
+        "precision": 1.0,
+        "recall": 0.9583,
+        "f1": 0.9787,
+        "support": 192
+      },
+      "RIGHT": {
+        "precision": 1.0,
+        "recall": 0.9479,
+        "f1": 0.9733,
+        "support": 192
+      },
+      "FIST": {
+        "precision": 0.9455,
+        "recall": 0.9948,
+        "f1": 0.9695,
+        "support": 192
+      },
+      "OPEN_PALM": {
+        "precision": 1.0,
+        "recall": 0.9688,
+        "f1": 0.9841,
+        "support": 192
+      }
+    },
+    "confusion_matrix": {
+      "UP": {
+        "UP": 184,
+        "DOWN": 0,
+        "LEFT": 0,
+        "RIGHT": 0,
+        "FIST": 0,
+        "OPEN_PALM": 0,
+        "NEUTRAL": 8
+      },
+      "DOWN": {
+        "UP": 0,
+        "DOWN": 175,
+        "LEFT": 0,
+        "RIGHT": 0,
+        "FIST": 9,
+        "OPEN_PALM": 0,
+        "NEUTRAL": 8
+      },
+      "LEFT": {
+        "UP": 0,
+        "DOWN": 0,
+        "LEFT": 184,
+        "RIGHT": 0,
+        "FIST": 0,
+        "OPEN_PALM": 0,
+        "NEUTRAL": 8
+      },
+      "RIGHT": {
+        "UP": 0,
+        "DOWN": 0,
+        "LEFT": 0,
+        "RIGHT": 182,
+        "FIST": 2,
+        "OPEN_PALM": 0,
+        "NEUTRAL": 8
+      },
+      "FIST": {
+        "UP": 0,
+        "DOWN": 0,
+        "LEFT": 0,
+        "RIGHT": 0,
+        "FIST": 191,
+        "OPEN_PALM": 0,
+        "NEUTRAL": 1
+      },
+      "OPEN_PALM": {
+        "UP": 0,
+        "DOWN": 0,
+        "LEFT": 0,
+        "RIGHT": 0,
+        "FIST": 0,
+        "OPEN_PALM": 186,
+        "NEUTRAL": 6
+      }
+    }
+  },
+  "filter_ablation": [
+    {
+      "filter": "Raw",
+      "jitter_mae": 0.03202,
+      "step_lag_ms": 0.0,
+      "false_triggers": 40
+    },
+    {
+      "filter": "Moving Avg (k=5)",
+      "jitter_mae": 0.01464,
+      "step_lag_ms": 66.7,
+      "false_triggers": 0
+    },
+    {
+      "filter": "EMA (alpha=0.25)",
+      "jitter_mae": 0.01247,
+      "step_lag_ms": 122.2,
+      "false_triggers": 0
+    },
+    {
+      "filter": "One-Euro (adaptive)",
+      "jitter_mae": 0.01016,
+      "step_lag_ms": 50.0,
+      "false_triggers": 0
+    }
+  ]
+}

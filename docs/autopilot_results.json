@@ -1,0 +1,24 @@
+{
+  "games_per_agent": 30,
+  "max_ticks": 250,
+  "agents": {
+    "Random Safe": {
+      "avg_score": 14.2,
+      "max_score": 47.0,
+      "avg_foods": 0.9,
+      "avg_survival_ticks": 238.4
+    },
+    "Greedy A*": {
+      "avg_score": 900.7,
+      "max_score": 1103.0,
+      "avg_foods": 19.5,
+      "avg_survival_ticks": 249.4
+    },
+    "Safe A*": {
+      "avg_score": 970.6,
+      "max_score": 1161.0,
+      "avg_foods": 21.6,
+      "avg_survival_ticks": 250.0
+    }
+  }
+}
