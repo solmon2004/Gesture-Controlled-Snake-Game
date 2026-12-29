@@ -179,13 +179,18 @@ def run_app(
 
     dataset_recorder: DatasetRecorder | None = None
     if args.capture_label:
-        label = args.capture_label.upper()
-        out_path = args.capture_out or (paths.root / "data" / "datasets" / f"{label.lower()}.jsonl")
-        dataset_recorder = DatasetRecorder(out_path, label=label)
-        logger.info(
-            "Dataset capture active (landmarks only, no video)",
-            extra={"fields": {"label": label, "output": str(out_path)}},
-        )
+        if args.no_camera and tracker_override is None:
+            logger.warning("Ignoring --capture-label because --no-camera is active")
+        else:
+            label = args.capture_label.upper()
+            out_path = args.capture_out or (
+                paths.root / "data" / "datasets" / f"{label.lower()}.jsonl"
+            )
+            dataset_recorder = DatasetRecorder(out_path, label=label)
+            logger.info(
+                "Dataset capture active (landmarks only, no video)",
+                extra={"fields": {"label": label, "output": str(out_path)}},
+            )
 
     pygame.init()
     renderer = GameRenderer(game_config)
@@ -225,6 +230,7 @@ def run_app(
     tick_accumulator = 0.0
     sample_timer = 0.0
     calibration_progress = 0.0
+    pre_calibration_phase = GamePhase.TITLE
     last_render_ms = 0.0
     frames_rendered = 0
     running = True
@@ -269,7 +275,7 @@ def run_app(
         last_export_msg = f"Telemetry saved: {log_path.name}"
         logger.info("Run finished", extra={"fields": summary})
         if recording and recorder.frames:
-            stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
             json_path = paths.replays_dir / f"replay_{stamp}.json"
             recorder.save_json(json_path, metadata=summary)
             last_export_msg = f"Replay saved: {json_path.name}"
@@ -279,7 +285,7 @@ def run_app(
         if not recorder.frames:
             renderer.show_banner("No replay frames yet — press R before playing")
             return
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
         gif_path = paths.replays_dir / f"snake_demo_{stamp}.gif"
         try:
             recorder.export_gif(gif_path, cell_px=16, fps=10)
@@ -313,7 +319,7 @@ def run_app(
                     renderer.show_banner(
                         f"Calibrated! deadzone={done_profile.point_deadzone:.2f}"
                     )
-                    phase = GamePhase.TITLE
+                    phase = pre_calibration_phase
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -344,8 +350,11 @@ def run_app(
                         renderer.show_banner("SFX ON" if on else "SFX OFF")
                     elif key == pygame.K_p:
                         autopilot_enabled = not autopilot_enabled
-                        if autopilot_enabled:
-                            input_source = InputSource.AUTOPILOT
+                        input_source = (
+                            InputSource.AUTOPILOT
+                            if autopilot_enabled
+                            else (InputSource.GESTURE if snap.camera_available else InputSource.KEYBOARD)
+                        )
                         renderer.show_banner(
                             "A* Autopilot ON" if autopilot_enabled else "Autopilot OFF"
                         )
@@ -364,12 +373,18 @@ def run_app(
                     elif key == pygame.K_e and phase == GamePhase.GAME_OVER:
                         export_gif()
                     elif key == pygame.K_k and tracker is not None and snap.camera_available:
+                        pre_calibration_phase = (
+                            GamePhase.PAUSED if phase == GamePhase.PLAYING else phase
+                        )
                         tracker.start_calibration(duration_sec=2.5)
                         phase = GamePhase.CALIBRATING
                     elif key == pygame.K_ESCAPE:
-                        if phase == GamePhase.CALIBRATING and tracker is not None:
-                            tracker.cancel_calibration()
-                        phase = GamePhase.TITLE
+                        if phase == GamePhase.CALIBRATING:
+                            if tracker is not None:
+                                tracker.cancel_calibration()
+                            phase = pre_calibration_phase
+                        else:
+                            phase = GamePhase.TITLE
                     elif key == pygame.K_RETURN and phase in (GamePhase.TITLE, GamePhase.GAME_OVER):
                         start_run()
                     elif key == pygame.K_SPACE and phase in (GamePhase.PLAYING, GamePhase.PAUSED):

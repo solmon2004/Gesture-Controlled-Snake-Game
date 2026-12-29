@@ -104,7 +104,7 @@ def test_full_headless_app_lifecycle(tmp_path: Path, monkeypatch: Any) -> None:
             10: pygame.K_SPACE,
             12: pygame.K_SPACE,
             14: pygame.K_k,
-            17: pygame.K_RETURN,
+            17: pygame.K_SPACE,
         }
         if n in key_map:
             events.append(pygame.event.Event(pygame.KEYDOWN, key=key_map[n]))

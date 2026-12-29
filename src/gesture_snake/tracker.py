@@ -165,8 +165,10 @@ class HandTracker:
         if self._thread is not None:
             self._thread.join(timeout=2.5)
             self._thread = None
-        if self._dataset_recorder is not None:
-            self._dataset_recorder.close()
+        with self._lock:
+            if self._dataset_recorder is not None:
+                self._dataset_recorder.close()
+                self._dataset_recorder = None
 
     def get_latest(self) -> tuple[TrackerSnapshot, Any]:
         with self._lock:
@@ -291,15 +293,18 @@ class HandTracker:
                         with self._lock:
                             self._dropped_frames += 1
                         if (now - last_good_frame) >= self.stall_timeout_sec:
-                            self._reconnect_attempts += 1
+                            with self._lock:
+                                self._reconnect_attempts += 1
+                                attempt = self._reconnect_attempts
                             logger.warning(
                                 "Webcam stalled; attempting reconnect",
-                                extra={"fields": {"attempt": self._reconnect_attempts, "backoff_s": backoff_sec}},
+                                extra={"fields": {"attempt": attempt, "backoff_s": backoff_sec}},
                             )
-                            self._set_unavailable(f"Camera stalled — reconnecting (#{self._reconnect_attempts})")
+                            self._set_unavailable(f"Camera stalled — reconnecting (#{attempt})")
                             if cap is not None:
                                 cap.release()
-                            time.sleep(min(backoff_sec, 5.0))
+                            if self._stop_event.wait(timeout=min(backoff_sec, 5.0)):
+                                break
                             tier = self._quality.current
                             cap = self._open_camera(cv2, tier.width, tier.height)
                             if cap is not None:
@@ -309,7 +314,7 @@ class HandTracker:
                             else:
                                 backoff_sec = min(backoff_sec * 2.0, 5.0)
                         else:
-                            time.sleep(0.01)
+                            self._stop_event.wait(timeout=0.01)
                         continue
 
                     last_good_frame = now

@@ -187,7 +187,6 @@ class GameRenderer:
 
         self._draw_board(engine, alpha, shake_x, shake_y)
         self._draw_sidebar(
-            engine=engine,
             tracker=tracker,
             preview_rgb=preview_rgb,
             gesture_config=gesture_config,
@@ -204,7 +203,7 @@ class GameRenderer:
             self._draw_simple_overlay(
                 "PAUSED",
                 "Hold FIST or press SPACE to resume",
-                "R Restart   K Calibrate   M Sound",
+                "SPACE Resume   ESC Menu   M Sound",
                 ACCENT_CYAN,
             )
         elif phase == GamePhase.CALIBRATING:
@@ -388,7 +387,6 @@ class GameRenderer:
     def _draw_sidebar(
         self,
         *,
-        engine: SnakeEngine,
         tracker: TrackerSnapshot,
         preview_rgb: Any,
         gesture_config: GestureConfig,
@@ -481,7 +479,7 @@ class GameRenderer:
             "1-4 Difficulty   G Point/Swipe",
             "K   Calibrate    P A* Autopilot",
             "C   Toggle PiP   T Telemetry",
-            "R   Record GIF   M Toggle SFX",
+            "R   Record  E GIF  M SFX",
             "WASD / Arrows    Space Pause",
         ]
         for line in lines:
@@ -550,7 +548,6 @@ class GameRenderer:
         y += 48
 
         # Difficulty buttons row (clickable + keyboard 1-4 / Left-Right arrows)
-        self.difficulty_rects = self._build_difficulty_rects()
         mouse_pos = pygame.mouse.get_pos()
         for idx, diff in enumerate(Difficulty):
             spec = DIFFICULTY_SPECS[diff]

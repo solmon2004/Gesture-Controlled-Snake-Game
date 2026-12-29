@@ -208,7 +208,7 @@ class TelemetryLogger:
 
     def export_session(self, summary: dict[str, object]) -> Path:
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
         json_path = self.output_dir / f"session_{stamp}.json"
         json_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 

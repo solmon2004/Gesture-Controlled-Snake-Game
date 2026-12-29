@@ -103,7 +103,6 @@ class StageTimings:
     inference_ms: float = 0.0
     filter_classify_ms: float = 0.0
     queue_wait_ms: float = 0.0
-    render_ms: float = 0.0
 
     @property
     def total_cv_ms(self) -> float:

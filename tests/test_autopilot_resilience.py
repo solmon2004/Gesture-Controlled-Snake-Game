@@ -50,7 +50,6 @@ def test_a_star_direct_route_and_unreachable_case() -> None:
     assert a_star_path((1, 1), (1, 1), set(), 5, 5, False) == []
     walled = {(1, 0), (0, 1), (2, 1), (1, 2)}
     assert a_star_path((1, 1), (4, 4), walled, 5, 5, False) is None
-    assert Direction.RIGHT in Direction
 
 
 def test_adaptive_quality_controller_hysteresis() -> None:

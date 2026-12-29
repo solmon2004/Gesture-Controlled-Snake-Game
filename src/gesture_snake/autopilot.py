@@ -1,6 +1,6 @@
 """Safe A* pathfinding autopilot with tail-reachability safety checks.
 
-Provides both an interactive demo/comparison mode (``A`` key) and a headless
+Provides both an interactive demo/comparison mode (``P`` key) and a headless
 algorithmic benchmark showing how path safety outperforms naive greedy BFS.
 """
 

@@ -103,7 +103,6 @@ class SnakeEngine:
         self.alive: bool = True
         self.victory: bool = False
         self.death_reason: str = ""
-        self._pending_events: list[GameEvent] = []
 
         self.reset(difficulty=difficulty, seed=seed)
 
@@ -166,7 +165,6 @@ class SnakeEngine:
         self.alive = True
         self.victory = False
         self.death_reason = ""
-        self._pending_events.clear()
 
     def queue_direction(self, new_dir: Direction) -> bool:
         """Buffer a direction change while blocking 180-degree reversals and duplicates."""

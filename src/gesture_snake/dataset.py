@@ -53,8 +53,9 @@ class DatasetRecorder:
         self.count += 1
 
     def close(self) -> None:
-        self._handle.flush()
-        self._handle.close()
+        if not self._handle.closed:
+            self._handle.flush()
+            self._handle.close()
 
     def __enter__(self) -> DatasetRecorder:
         return self
