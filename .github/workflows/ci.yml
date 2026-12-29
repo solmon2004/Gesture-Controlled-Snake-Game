@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  quality-and-eval:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install headless dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov hypothesis mypy ruff Pillow numpy matplotlib pygame-ce
+
+      - name: Lint with ruff
+        run: ruff check src tests scripts packaging
+
+      - name: Strict type-check core modules with mypy
+        run: mypy
+
+      - name: Run unit, property, and headless E2E tests with coverage gate
+        run: pytest -v --cov=gesture_snake --cov-fail-under=85
+
+      - name: Run deterministic evaluation & benchmark smoke checks
+        run: |
+          python scripts/benchmark.py --ticks 2000 --frames 1500
+          python scripts/evaluate_gestures.py --docs-dir /tmp/eval_out
+          python scripts/benchmark_autopilot.py --games 10 --max-ticks 120 --gif /tmp/eval_out/demo.gif
